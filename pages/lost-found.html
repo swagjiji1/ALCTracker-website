@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lost & Found | Campus Lost & Found</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav container">
+        <a class="brand" href="../index.html">Campus Lost & Found</a>
+        <div class="nav-links">
+          <a href="../index.html">Home</a>
+          <a href="lost-found.html">Lost & Found</a>
+          <a href="login.html">Login</a>
+          <a href="register.html">Register</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container dashboard">
+      <h2>Public Lost & Found Feed</h2>
+      <p>Browse recent reports submitted by students and staff.</p>
+
+      <section class="dashboard-grid" id="feed-grid">
+        <article class="card">
+          <h3>Lost Items</h3>
+          <ul class="list" id="lost-list"></ul>
+        </article>
+
+        <article class="card">
+          <h3>Found Items</h3>
+          <ul class="list" id="found-list"></ul>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const storageKey = 'campus_items';
+
+      function readItems() {
+        const items = localStorage.getItem(storageKey);
+        return items ? JSON.parse(items) : [];
+      }
+
+      function renderFeed() {
+        const lostList = document.getElementById('lost-list');
+        const foundList = document.getElementById('found-list');
+        const items = readItems();
+
+        const lostItems = items.filter((item) => item.type === 'lost');
+        const foundItems = items.filter((item) => item.type === 'found');
+
+        lostList.innerHTML = lostItems.length
+          ? lostItems.map((item) => `<li><strong>${item.name}</strong> — ${item.location} (${item.date})</li>`).join('')
+          : '<li>No lost item reports yet.</li>';
+
+        foundList.innerHTML = foundItems.length
+          ? foundItems.map((item) => `<li><strong>${item.name}</strong> — ${item.location} (${item.date})</li>`).join('')
+          : '<li>No found item reports yet.</li>';
+      }
+
+      document.addEventListener('DOMContentLoaded', renderFeed);
+    </script>
+  </body>
+</html>

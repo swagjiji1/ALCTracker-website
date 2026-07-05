@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Campus Lost & Found</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav container">
+        <a class="brand" href="../index.html">Campus Lost & Found</a>
+        <div class="nav-links">
+          <a href="admin-dashboard.html">Dashboard</a>
+          <a href="lost-found.html">Items</a>
+          <a href="#" id="logout-link">Logout</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container dashboard">
+      <div class="dashboard-shell">
+        <aside class="sidebar">
+          <h3>Admin Portal</h3>
+          <div class="sidebar-nav">
+            <a href="admin-dashboard.html">📊 Dashboard</a>
+            <a href="feed.html">📰 Community Feed</a>
+            <a href="lost-found.html">🧳 Item Records</a>
+            <a href="claims.html">📝 Claims</a>
+            <a href="id-replacement.html">🪪 ID Requests</a>
+            <a href="notifications.html">🔔 Notifications</a>
+            <a href="#" id="logout-link">🚪 Logout</a>
+          </div>
+        </aside>
+
+        <section>
+          <h2 id="welcome-heading">Administrator Dashboard</h2>
+          <p id="profile-info">Loading profile...</p>
+          <section class="dashboard-grid">
+            <article class="card">
+              <h3>Overview</h3>
+              <ul class="list">
+                <li>Pending reports: 3</li>
+                <li>Claims awaiting review: 2</li>
+                <li>ID requests: 1</li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>Pending Reviews</h3>
+              <ul class="list">
+                <li>3 lost item reports</li>
+                <li>2 claims awaiting approval</li>
+                <li>1 ID replacement request</li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>Claims Review</h3>
+              <ul class="list" id="claims-review-list"></ul>
+            </article>
+            <article class="card">
+              <h3>ID Replacement Requests</h3>
+              <ul class="list" id="id-review-list"></ul>
+            </article>
+          </section>
+
+          <section class="card" style="margin-top: 1rem;">
+            <h3>Approve Requests</h3>
+            <p>Use these controls to update the request status.</p>
+            <button class="btn btn-secondary" id="approve-claim-btn">Approve Claim</button>
+            <button class="btn btn-primary" id="approve-id-btn">Approve ID Request</button>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <script src="../auth.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const user = CampusAuth.getCurrentUser();
+        if (!user || user.role !== 'administrator') {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        document.getElementById('welcome-heading').textContent = `Welcome, ${user.fullName}`;
+        document.getElementById('profile-info').textContent = `Role: ${user.role}`;
+
+        const reviewList = document.getElementById('claims-review-list');
+        const idReviewList = document.getElementById('id-review-list');
+        const claims = JSON.parse(localStorage.getItem('campus_claims') || '[]');
+        const idRequests = JSON.parse(localStorage.getItem('campus_id_requests') || '[]');
+
+        reviewList.innerHTML = claims.length
+          ? claims.map((claim) => `<li><strong>${claim.item}</strong> — ${claim.claimant}: ${claim.status}</li>`).join('')
+          : '<li>No claims yet.</li>';
+
+        idReviewList.innerHTML = idRequests.length
+          ? idRequests.map((request) => `<li><strong>${request.student}</strong> — ${request.status}</li>`).join('')
+          : '<li>No ID requests yet.</li>';
+
+        document.getElementById('approve-claim-btn').addEventListener('click', () => {
+          const claims = JSON.parse(localStorage.getItem('campus_claims') || '[]');
+          if (claims.length) {
+            claims[claims.length - 1].status = 'Approved';
+            localStorage.setItem('campus_claims', JSON.stringify(claims));
+            const notifications = JSON.parse(localStorage.getItem('campus_notifications') || '[]');
+            notifications.push({ message: 'A claim was approved by the administrator.' });
+            localStorage.setItem('campus_notifications', JSON.stringify(notifications));
+            window.location.reload();
+          }
+        });
+
+        document.getElementById('approve-id-btn').addEventListener('click', () => {
+          const requests = JSON.parse(localStorage.getItem('campus_id_requests') || '[]');
+          if (requests.length) {
+            requests[requests.length - 1].status = 'Processing';
+            localStorage.setItem('campus_id_requests', JSON.stringify(requests));
+            const notifications = JSON.parse(localStorage.getItem('campus_notifications') || '[]');
+            notifications.push({ message: 'An ID replacement request moved to processing.' });
+            localStorage.setItem('campus_notifications', JSON.stringify(notifications));
+            window.location.reload();
+          }
+        });
+
+        document.getElementById('logout-link').addEventListener('click', (event) => {
+          event.preventDefault();
+          CampusAuth.logoutUser();
+          window.location.href = 'login.html';
+        });
+      });
+    </script>
+  </body>
+</html>

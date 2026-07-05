@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ID Progress | Campus Lost & Found</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav container">
+        <a class="brand" href="../index.html">Campus Lost & Found</a>
+        <div class="nav-links">
+          <a href="student-dashboard.html">Dashboard</a>
+          <a href="id-progress.html">Progress</a>
+          <a href="notifications.html">Notifications</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container dashboard">
+      <div class="card">
+        <h2>ID Replacement Progress</h2>
+        <p>Track the current stage of your student ID replacement request.</p>
+        <div class="dashboard-grid">
+          <article class="card">
+            <h3>Current Status</h3>
+            <p id="current-status">Pending</p>
+            <div class="progress-bar">
+              <div class="progress-fill"></div>
+            </div>
+          </article>
+          <article class="card">
+            <h3>Progress Steps</h3>
+            <ul class="list">
+              <li>Submitted</li>
+              <li>Pending Review</li>
+              <li>Processing</li>
+              <li>Printing</li>
+              <li>Ready for Claim</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <script src="../auth.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const user = CampusAuth.getCurrentUser();
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        const requests = JSON.parse(localStorage.getItem('campus_id_requests') || '[]');
+        const latest = requests[requests.length - 1];
+        document.getElementById('current-status').textContent = latest ? latest.status : 'No request found';
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | Campus Lost & Found</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <div class="form-page">
+      <div class="form-card">
+        <h2>Create Account</h2>
+        <p>Register as a student to report lost items and request ID replacement.</p>
+        <form id="register-form">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input id="name" name="fullName" type="text" placeholder="Juan Dela Cruz" required />
+          </div>
+          <div class="form-group">
+            <label for="student-id">Student ID</label>
+            <input id="student-id" name="studentId" type="text" placeholder="2024-001" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="student@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="Create password" required />
+          </div>
+          <button class="btn btn-primary" type="submit">Register</button>
+        </form>
+        <p id="form-message" class="message"></p>
+        <p style="margin-top: 1rem;"><a href="login.html">Already have an account? Login</a></p>
+      </div>
+    </div>
+
+    <script src="../auth.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('register-form');
+        const message = document.getElementById('form-message');
+
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+
+          const result = CampusAuth.registerUser({
+            fullName: document.getElementById('name').value,
+            studentId: document.getElementById('student-id').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+          });
+
+          if (result.ok) {
+            message.textContent = 'Account created successfully. Redirecting to your dashboard...';
+            message.style.color = 'green';
+            window.setTimeout(() => {
+              window.location.href = 'student-dashboard.html';
+            }, 500);
+          } else {
+            message.textContent = result.message;
+            message.style.color = 'crimson';
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

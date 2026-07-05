@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard | Campus Lost & Found</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav container">
+        <a class="brand" href="../index.html">Campus Lost & Found</a>
+        <div class="nav-links">
+          <a href="student-dashboard.html">Dashboard</a>
+          <a href="report-lost.html">Report Lost</a>
+          <a href="report-found.html">Report Found</a>
+          <a href="claims.html">Claims</a>
+          <a href="id-replacement.html">ID Replacement</a>
+          <a href="id-progress.html">Progress</a>
+          <a href="notifications.html">Notifications</a>
+          <a href="feed.html">Community Feed</a>
+          <a href="lost-found.html">Items</a>
+          <a href="#" id="logout-link">Logout</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container dashboard">
+      <div class="dashboard-shell">
+        <aside class="sidebar">
+          <h3>Student Portal</h3>
+          <div class="sidebar-nav">
+            <a href="student-dashboard.html">📊 Dashboard</a>
+            <a href="report-lost.html">🧳 Report Lost</a>
+            <a href="report-found.html">🔎 Report Found</a>
+            <a href="claims.html">📝 Claims</a>
+            <a href="id-replacement.html">🪪 ID Replacement</a>
+            <a href="notifications.html">🔔 Notifications</a>
+            <a href="#" id="logout-link">🚪 Logout</a>
+          </div>
+        </aside>
+
+        <section>
+          <h2 id="welcome-heading">Student Dashboard</h2>
+          <p id="profile-info">Loading profile...</p>
+          <section class="dashboard-grid">
+            <article class="card">
+              <h3>Quick Actions</h3>
+              <ul class="list">
+                <li><a href="report-lost.html">Report a lost item</a></li>
+                <li><a href="report-found.html">Report a found item</a></li>
+                <li><a href="id-replacement.html">Request ID replacement</a></li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>My Reports</h3>
+              <ul class="list">
+                <li>Lost wallet — Pending review</li>
+                <li>Found notebook — Available</li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>Claims & ID Requests</h3>
+              <ul class="list">
+                <li>Claim for USB drive — Under review</li>
+                <li>ID replacement — Pending documents</li>
+              </ul>
+            </article>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <script src="../auth.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const user = CampusAuth.getCurrentUser();
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        document.getElementById('welcome-heading').textContent = `Welcome, ${user.fullName}`;
+        document.getElementById('profile-info').textContent = `Student ID: ${user.studentId} • Role: ${user.role}`;
+
+        document.getElementById('logout-link').addEventListener('click', (event) => {
+          event.preventDefault();
+          CampusAuth.logoutUser();
+          window.location.href = 'login.html';
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+const express = require('express');
+const router = express.Router();
+
+router.post('/login', (req, res) => {
+  res.json({ message: 'Login route ready' });
+});
+
+router.post('/register', (req, res) => {
+  res.json({ message: 'Register route ready' });
+});
+
+module.exports = router;

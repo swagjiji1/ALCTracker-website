@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claims | Campus Lost & Found</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav container">
+        <a class="brand" href="../index.html">Campus Lost & Found</a>
+        <div class="nav-links">
+          <a href="student-dashboard.html">Dashboard</a>
+          <a href="report-lost.html">Report Lost</a>
+          <a href="report-found.html">Report Found</a>
+          <a href="claims.html">Claims</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container dashboard">
+      <div class="form-card">
+        <h2>Submit a Claim</h2>
+        <p>Select a found item and describe why you are claiming it.</p>
+        <form id="claim-form">
+          <div class="form-group">
+            <label for="claim-item">Found Item</label>
+            <select id="claim-item" name="claimItem"></select>
+          </div>
+          <div class="form-group">
+            <label for="claim-reason">Reason for Claim</label>
+            <textarea id="claim-reason" name="claimReason" rows="4" required></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">Submit Claim</button>
+        </form>
+        <p id="claim-message" class="message"></p>
+      </div>
+    </main>
+
+    <script src="../auth.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const user = CampusAuth.getCurrentUser();
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        const select = document.getElementById('claim-item');
+        const form = document.getElementById('claim-form');
+        const message = document.getElementById('claim-message');
+
+        const items = JSON.parse(localStorage.getItem('campus_items') || '[]').filter((item) => item.type === 'found');
+        if (items.length === 0) {
+          select.innerHTML = '<option>No found items available</option>';
+        } else {
+          select.innerHTML = items.map((item) => `<option value="${item.name}">${item.name} — ${item.location}</option>`).join('');
+        }
+
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const claim = {
+            item: select.value,
+            reason: document.getElementById('claim-reason').value,
+            status: 'Pending',
+            claimant: user.fullName,
+          };
+
+          const claims = JSON.parse(localStorage.getItem('campus_claims') || '[]');
+          claims.push(claim);
+          localStorage.setItem('campus_claims', JSON.stringify(claims));
+
+          message.textContent = 'Your claim has been submitted successfully.';
+          message.style.color = 'green';
+          form.reset();
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notifications | Campus Lost & Found</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav container">
+        <a class="brand" href="../index.html">Campus Lost & Found</a>
+        <div class="nav-links">
+          <a href="student-dashboard.html">Dashboard</a>
+          <a href="notifications.html">Notifications</a>
+          <a href="id-replacement.html">ID Replacement</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container dashboard">
+      <div class="card">
+        <h2>Notifications</h2>
+        <ul class="list" id="notifications-list"></ul>
+      </div>
+    </main>
+
+    <script src="../auth.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const user = CampusAuth.getCurrentUser();
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        const list = document.getElementById('notifications-list');
+        const notifications = JSON.parse(localStorage.getItem('campus_notifications') || '[]');
+        list.innerHTML = notifications.length
+          ? notifications.map((note) => `<li>${note.message}</li>`).join('')
+          : '<li>No notifications yet.</li>';
+      });
+    </script>
+  </body>
+</html>
